@@ -1,29 +1,45 @@
-# Set the default recipe to run when just is called without arguments
 default:
   @just --list
 
-# Build the project
-build:
-  deno compile --output dist/app main.ts
+build: build-linux build-mac build-windows
 
-# Clean build artifacts
-# clean:
-#   rm -rf dist
+build-linux:
+  @echo "[INFO] Building Linux executable…"
+  deno compile --allow-env --allow-net --allow-read --allow-run --allow-sys --allow-write --output build/linux/sona --target x86_64-unknown-linux-gnu --no-check --include ./dbschema --include ./schema --include .env --include gel.toml --include=version.txt entry.ts
 
-# Run project for local development
+build-mac:
+  @echo "[INFO] Building macOS executable…"
+  deno compile --allow-env --allow-net --allow-read --allow-run --allow-sys --allow-write --output build/mac/sona --no-check --include ./dbschema --include ./schema --include .env --include gel.toml --include=version.txt entry.ts
+
+build-windows:
+  @echo "[INFO] Building Windows executable…"
+  deno compile --allow-env --allow-net --allow-read --allow-run --allow-sys --allow-write --output build/windows/sona --target x86_64-pc-windows-msvc --no-check --include ./dbschema --include ./schema --include .env --include gel.toml --include=version.txt entry.ts
+
+clean:
+  rm -rf build
+
+deploy:
+  ./deploy.sh
+
+lint:
+  deno lint
+
+test:
+  deno check
+
+# run project for local development
 dev:
-  deno run --allow-env --allow-net --allow-read --allow-run --allow-write main.ts development
+  deno run --allow-env --allow-net --allow-read --allow-run --allow-sys --allow-write --watch entry.ts development
 
-# Run project for production
+release: version clean build
+  @echo "[INFO] Release versioned and built"
+
+# run project for production
 start:
-  deno run --allow-env --allow-net --allow-read --allow-run --allow-write main.ts
+  deno run --allow-env --allow-net --allow-read --allow-run --allow-sys --allow-write entry.ts
 
-# Build and update version
-release: version build
-  @echo "Release built and versioned"
-
-# Generate version.txt
+# generate version.txt
 version:
-  @echo "Updating version.txt with ChronVer"
-  @deno eval "const now = new Date(); const version = \`\${now.getFullYear()}.\${String(now.getMonth() + 1).padStart(2, '0')}.\${String(now.getDate()).padStart(2, '0')}\`; await Deno.writeTextFile('version.txt', version);"
-  @echo "Version updated to $(cat version.txt)"
+  @echo "[INFO] Updating version.txt with ChronVer"
+  @deno eval "const now = new Date(); const version = \`\${now.getFullYear()}.\${String(now.getMonth() + 1).padStart(2, '0')}.\${String(now.getDate()).padStart(2, '0')}\`; console.log(version); await Deno.writeTextFile('version.txt', version);"
+  @echo "[INFO] Version updated: $(cat version.txt)"

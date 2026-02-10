@@ -1,0 +1,24 @@
+module api {
+  scalar type Scope extending enum<
+    # any scope sans `_READ` means it is READ & WRITE
+    "BLOG",
+    "BLOG_READ",
+    "PROFILE",
+    "PROFILE_READ",
+    "SCROBBLE",
+    "SCROBBLE_READ",
+    "USER",
+    "USER_READ"
+  >;
+
+  type PersonalKey {
+    required created -> datetime {
+      default := datetime_of_transaction();
+      readonly := true;
+    };
+    expires -> datetime;
+    required key -> str;
+    required owner -> default::User;
+    required scope -> Scope;
+  }
+}

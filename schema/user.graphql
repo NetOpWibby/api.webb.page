@@ -35,6 +35,16 @@ enum MonkSkinTone {
   UNSET
 }
 
+enum ProfilePhotoShape {
+  CIRCLE
+  CUSTOM
+  DIAMOND
+  SQUARE
+  SQUIRCLE
+  TRIANGLE_DOWN
+  TRIANGLE_UP
+}
+
 enum Pronoun {
   AE
   E
@@ -51,27 +61,36 @@ enum Pronoun {
   ZIE
 }
 
-
-
 #
 # Type
 #
 
-type UserCounts {
-  posts: Int
+type ProfilePhoto {
+  path: String
+  shape: ProfilePhotoShape
+  source: String
+}
+
+type Link {
+  icon: String
+  title: String
+  url: String!
 }
 
 type User {
+  banner: String
   bio: String
-  counts: UserCounts
   email: String
-  homepage: String
+  isVerified: Int
+  language: String
   location: String
   loginMethod: LoginMethod
   name: String
-  pfp: String
+  palette: [String]
+  pfp: ProfilePhoto
   pronoun: Pronoun
   skintone: MonkSkinTone
+  timezone: String
   username: String
   #
   created: DateTime!
@@ -84,22 +103,39 @@ type UserResponse {
   error: Error
 }
 
+type UsersResponse {
+  detail: [User]
+  error: Error
+  pageInfo: Pagination
+}
+
 
 
 #
 # Input
 #
 
+input ProfilePhotoInput {
+  path: String
+  shape: ProfilePhotoShape
+  source: String
+}
+
 input UserInput {
+  banner: String
   bio: String
   email: String
-  homepage: String
+  isVerified: Int
+  language: String
+  links: [String]
   location: String
   loginMethod: LoginMethod
   name: String
-  pfp: String
+  palette: [String]
+  pfp: ProfilePhotoInput
   pronoun: Pronoun
   skintone: MonkSkinTone
+  timezone: String
   username: String
 }
 
@@ -109,9 +145,9 @@ input UserQuery {
   username: String
 }
 
-
-
-#
-# keep this file in sync
-# with `src/component/user/schema.ts`
-#
+input UsersQuery {
+  isVerified: Int
+  language: String
+  location: String
+  timezone: String
+}

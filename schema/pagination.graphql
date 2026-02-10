@@ -9,7 +9,7 @@ Have pagination, will enumerate.
 #
 
 type Pagination {
-  "This will most likely be the `created` parameter of a post or user"
+  "This will most likely be the `created` parameter of a post or customer"
   cursor: String
   "Does this pagination query have additional pages?"
   hasNextPage: Boolean

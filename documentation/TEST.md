@@ -1,5 +1,0 @@
-# Test
-
-```sh
-deno lint
-```
